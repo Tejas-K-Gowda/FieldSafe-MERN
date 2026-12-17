@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.runtime/
+.data/
+.env
+*.log
+coverage/
+test-results/
+
