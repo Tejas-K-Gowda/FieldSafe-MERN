@@ -1,3 +1,4 @@
+import { scheduleExamples } from '../scripts/timeline.js';
 import express from 'express';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +25,10 @@ export async function serve({mongoUri = demoUri, port = 5001, seed = false} = {}
   try {
     await once(listener,'listening');
     const url = 'http://127.0.0.1:' + listener.address().port;
-    if (seed) console.log('Demo reports added:', await seedDemo(url));
+    if (seed) {
+      console.log('Demo reports added:', await seedDemo(url));
+      await scheduleExamples(api.locals.models.Report);
+    }
     return {url, close, connection:api.locals.connection};
   } catch (error) {
     await close();

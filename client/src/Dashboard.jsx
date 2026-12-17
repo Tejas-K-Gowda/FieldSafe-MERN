@@ -19,6 +19,12 @@ function download(report, format) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+const clock = new Intl.DateTimeFormat('en-IN', {
+  day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit',
+  second:'2-digit', fractionalSecondDigits:3, timeZoneName:'short', hour12:false
+});
+const timestamp = value => clock.format(new Date(value));
+
 function ReportDialog({ report, close }) {
   const ref = useRef(null);
   const notify = useContext(Notifications);
@@ -29,7 +35,9 @@ function ReportDialog({ report, close }) {
     ? 'DFA ' + verdict(checks.dfa[field]) + ' · Regex ' + verdict(checks.regex[field])
     : '—';
   const fields = [
-    ['Report ID', report.id], ['Submitted', date(report.created_at)],
+    ['Report ID', report.id], ['Submitted', timestamp(report.created_at)],
+    ['Routing decision time', report.routed_at ? timestamp(report.routed_at) : 'No dispatch'],
+    ['Assigned at', report.handler_id ? timestamp(report.routed_at) : 'Unassigned'],
     ['Reporter', report.reporter_name], ['Reporter email', report.reporter_email],
     ['Inspector ID', report.inspector_id], ['Violation code', report.violation_code],
     ['PIN code', report.pin_code], ['Zone', zone(report)],
@@ -67,8 +75,10 @@ function ReportDialog({ report, close }) {
       <div className="detail-grid">{fields.map(([label, value]) =>
         <div key={label} className="detail-field"><small>{label}</small><div>{value || '—'}</div></div>)}</div>
       <h3>Status history</h3>
+      {report.status_history[1]?.changed_at === report.created_at &&
+        <p>Automatic dispatch occurred in the same millisecond as submission.</p>}
       <ol className="history-list">{report.status_history.map((entry, index) =>
-        <li key={index}><strong>{entry.to_status}</strong><span>{entry.note}</span><time>{date(entry.changed_at)}</time></li>)}</ol>
+        <li key={index}><strong>{entry.to_status}</strong><span>{entry.note}</span><time dateTime={entry.changed_at}>{timestamp(entry.changed_at)}</time></li>)}</ol>
     </div>
     <div className="dialog-actions">
       <button id="report-pdf" className="secondary-button" onClick={print}>Print / Save PDF</button>
