@@ -8,6 +8,15 @@ Double-click **Start-FieldSafe-MERN.cmd**. Open http://127.0.0.1:5001/ if the br
 
 MongoDB listens on 127.0.0.1 port 27018. The database is `fieldsafe_demo`. Its files are in `.data/db`. Startup uses stable keys for the 24 sample reports, so it preserves your edits and does not duplicate examples. The original Flask application on port 5000 and its SQLite files remain separate.
 
+The tracked snapshot in `database/` contains the synthetic reports and handler records from this computer. To restore it without overwriting the active demo database, use MongoDB Database Tools to import into a fresh database:
+
+```powershell
+mongoimport --uri="mongodb://127.0.0.1:27018/fieldsafe_demo_restore" --collection=reports --file=database\reports.ejsonl
+mongoimport --uri="mongodb://127.0.0.1:27018/fieldsafe_demo_restore" --collection=handlers --file=database\handlers.ejsonl
+```
+
+Set `MONGO_URI` to `mongodb://127.0.0.1:27018/fieldsafe_demo_restore` when serving the restored snapshot. The live MongoDB files and logs in `.data/` remain ignored; do not copy WiredTiger files while MongoDB is running.
+
 ## Demonstration
 
 1. Open **New report**. Use Demo Inspector and demo@example.gov. Enter inspector ID `INSAB1234`, violation code `V01-CRITICAL`, PIN `560001` and Critical urgency. Describe contamination near a food preparation area.
